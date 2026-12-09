@@ -1,0 +1,6 @@
+/* The server-rendered placeholder shown before the Toolkit shell is loaded. */
+.dispatch-loading {
+    display: flex;
+    justify-content: center;
+    padding: 50px 0;
+}

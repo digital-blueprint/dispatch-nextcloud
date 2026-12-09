@@ -1,0 +1,69 @@
+set positional-arguments
+
+default:
+    @just --list
+
+build:
+    docker compose build app
+
+up:
+    docker compose up -d app
+
+down:
+    docker compose down
+
+logs:
+    docker compose logs -f app
+
+# Run an occ command in the running container, e.g. `just occ config:list dispatch`.
+occ +args:
+    docker compose exec -T --user www-data app php occ {{ args }}
+
+upgrade: up
+    just occ upgrade
+
+upgrade-status: up
+    just occ status
+
+maintenance-mode-off:
+    just occ maintenance:mode --off
+
+bash:
+    docker compose exec --user www-data app bash
+
+bash-root:
+    docker compose exec app bash
+
+slim-shell:
+    slim debug --target nextcloud-dispatch-app-1
+
+show-log:
+    docker compose exec -T app tail -f /var/www/html/data/nextcloud.log
+
+# Delete the local development database, settings and files.
+[confirm("Delete the Dispatch development volume?")]
+reset:
+    docker compose down --volumes
+
+alias remove-volumes := reset
+
+sqlite-up: up
+    docker compose --profile debug up -d sqlite-web
+
+open-browser-app:
+    xdg-open "http://$(docker compose port app 80)/index.php/apps/dispatch/"
+
+open-browser-sqlite:
+    xdg-open "http://$(docker compose --profile debug port sqlite-web 8080)"
+
+# Take a consistent SQLite backup without changing the running instance.
+fetch-db:
+    sh scripts/database.sh fetch
+
+# Stop the server and replace the local development SQLite database.
+[confirm("Restore this database to the Dispatch development instance?")]
+push-db source='nextcloud.db':
+    sh scripts/database.sh restore "$1"
+
+sign-app:
+    sh nextcloud/sign-app.sh

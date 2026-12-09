@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+    <id>dispatch</id>
+    <name>Dispatch</name>
+    <summary>Create and manage postal and electronic deliveries from Nextcloud</summary>
+    <description><![CDATA[Brings the activities of the [digital blueprint Dispatch application](https://github.com/digital-blueprint/dispatch-app) into Nextcloud.
+
+- Create dispatch orders and view existing orders in the app navigation
+- Attach PDF documents from Nextcloud or upload them from your device
+- Save dispatch documents to a Nextcloud folder or download them
+- The language of the activities follows your Nextcloud language setting
+- The login to the Dispatch service is done with Keycloak, a single sign-on session is reused automatically
+
+An administrator needs to configure the Dispatch API and the Keycloak settings in the admin settings.]]></description>
+    <version>26.12.0</version>
+    <licence>AGPL-3.0-or-later</licence>
+    <author mail="patrizio@bekerle.com">Patrizio Bekerle</author>
+    <namespace>Dispatch</namespace>
+    <documentation>
+        <admin>https://github.com/digital-blueprint/dispatch-nextcloud</admin>
+    </documentation>
+    <category>files</category>
+    <category>organization</category>
+    <website>https://github.com/digital-blueprint/dispatch-nextcloud</website>
+    <bugs>https://github.com/digital-blueprint/dispatch-nextcloud/issues</bugs>
+    <repository type="git">https://github.com/digital-blueprint/dispatch-nextcloud.git</repository>
+    <dependencies>
+        <php min-version="8.3"/>
+        <nextcloud min-version="32" max-version="35"/>
+    </dependencies>
+    <settings>
+        <admin>OCA\Dispatch\Settings\Admin</admin>
+        <admin-section>OCA\Dispatch\Settings\Section</admin-section>
+    </settings>
+    <navigations>
+        <navigation>
+            <name>Dispatch</name>
+            <route>dispatch.page.index</route>
+            <icon>app.svg</icon>
+        </navigation>
+    </navigations>
+</info>

@@ -1,0 +1,46 @@
+name: nextcloud-dispatch
+
+services:
+  app:
+    image: nextcloud-dispatch-dev:local
+    build:
+      context: .
+      args:
+        NEXTCLOUD_IMAGE: ${DISPATCH_NEXTCLOUD_IMAGE:-nextcloud:35-apache}
+    ports:
+      - "127.0.0.1:${DISPATCH_NEXTCLOUD_PORT:-8086}:80"
+    environment:
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: admin
+      SQLITE_DATABASE: nextcloud
+      NEXTCLOUD_TRUSTED_DOMAINS: localhost 127.0.0.1
+      DISPATCH_ENTRY_POINT_URL: ${DISPATCH_ENTRY_POINT_URL:-}
+      DISPATCH_KEYCLOAK_URL: ${DISPATCH_KEYCLOAK_URL:-}
+      DISPATCH_KEYCLOAK_REALM: ${DISPATCH_KEYCLOAK_REALM:-}
+      DISPATCH_KEYCLOAK_CLIENT_ID: ${DISPATCH_KEYCLOAK_CLIENT_ID:-}
+    volumes:
+      - nextcloud:/var/www/html
+      # Expose only runtime files, never the development database, .env or signing credentials.
+      - ../appinfo:/var/www/html/custom_apps/dispatch/appinfo:ro
+      - ../css:/var/www/html/custom_apps/dispatch/css:ro
+      - ../img:/var/www/html/custom_apps/dispatch/img:ro
+      - ../js:/var/www/html/custom_apps/dispatch/js:ro
+      - ../l10n:/var/www/html/custom_apps/dispatch/l10n:ro
+      - ../lib:/var/www/html/custom_apps/dispatch/lib:ro
+      - ../templates:/var/www/html/custom_apps/dispatch/templates:ro
+      - ./sample-files:/dispatch-sample-files:ro
+      - ./hooks/before-starting:/docker-entrypoint-hooks.d/before-starting:ro
+
+  sqlite-web:
+    image: ghcr.io/coleifer/sqlite-web:latest
+    command: ["--read-only"]
+    profiles: ["debug"]
+    ports:
+      - "127.0.0.1:${DISPATCH_SQLITE_WEB_PORT:-8087}:8080"
+    environment:
+      SQLITE_DATABASE: /nextcloud/data/nextcloud.db
+    volumes:
+      - nextcloud:/nextcloud:ro
+
+volumes:
+  nextcloud:
