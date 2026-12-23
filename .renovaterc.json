@@ -18,6 +18,12 @@
             "description": "Keep the Nextcloud API stubs in sync with the minimum supported Nextcloud version",
             "matchPackageNames": ["nextcloud/ocp"],
             "enabled": false
+        },
+        {
+            "description": "Keep PHPUnit compatible with the minimum supported PHP version (8.3)",
+            "matchManagers": ["composer"],
+            "matchPackageNames": ["phpunit/phpunit"],
+            "allowedVersions": "<13"
         }
     ]
 }
